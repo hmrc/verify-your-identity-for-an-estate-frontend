@@ -17,13 +17,16 @@
 package pages
 
 import base.SpecBase
+import scala.Conversion
 
 class PageSpec extends SpecBase {
+
+  import Page.given
 
   "Page" must {
 
     "implicitly convert a Page to String via its toString" in {
-      val result: String = Page.toString(UtrPage)
+      val result = summon[Conversion[Page, String]].apply(UtrPage)
       result mustEqual UtrPage.toString
     }
   }

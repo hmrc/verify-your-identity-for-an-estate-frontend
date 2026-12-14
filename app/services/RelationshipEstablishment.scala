@@ -19,8 +19,8 @@ package services
 import config.FrontendAppConfig
 import javax.inject.Inject
 import play.api.Logging
-import play.api.mvc._
-import uk.gov.hmrc.auth.core._
+import play.api.mvc.*
+import uk.gov.hmrc.auth.core.*
 import uk.gov.hmrc.http.HeaderCarrier
 import uk.gov.hmrc.play.http.HeaderCarrierConverter
 
@@ -32,16 +32,17 @@ case object RelationshipFound extends RelationEstablishmentStatus
 case object RelationshipNotFound extends RelationEstablishmentStatus
 case class RelationshipError(reason: String) extends Exception(reason)
 
-class RelationshipEstablishmentService @Inject() (val authConnector: AuthConnector)(implicit
+class RelationshipEstablishmentService @Inject() (val authConnector: AuthConnector)(using
   val config: FrontendAppConfig,
   val executionContext: ExecutionContext
 ) extends RelationshipEstablishment with Logging {
 
-  def check(internalId: String, utr: String)(implicit
-    request: Request[AnyContent]
-  ): Future[RelationEstablishmentStatus] = {
+  def check(
+    internalId: String,
+    utr: String
+  )(using request: Request[AnyContent]): Future[RelationEstablishmentStatus] = {
 
-    implicit val hc: HeaderCarrier = HeaderCarrierConverter.fromRequestAndSession(request, request.session)
+    given hc: HeaderCarrier = HeaderCarrierConverter.fromRequestAndSession(request, request.session)
 
     def failedRelationshipPF: PartialFunction[Throwable, Future[RelationEstablishmentStatus]] = {
       case FailedRelationship(msg) =>
@@ -63,6 +64,6 @@ class RelationshipEstablishmentService @Inject() (val authConnector: AuthConnect
 
 trait RelationshipEstablishment extends AuthorisedFunctions {
 
-  def check(internalId: String, utr: String)(implicit request: Request[AnyContent]): Future[RelationEstablishmentStatus]
+  def check(internalId: String, utr: String)(using request: Request[AnyContent]): Future[RelationEstablishmentStatus]
 
 }

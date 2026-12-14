@@ -17,7 +17,7 @@
 package controllers
 
 import config.FrontendAppConfig
-import controllers.actions._
+import controllers.actions.*
 import javax.inject.Inject
 import models.NormalMode
 import pages.{IsAgentManagingEstatePage, UtrPage}
@@ -38,10 +38,11 @@ class IvSuccessController @Inject() (
   relationshipEstablishment: RelationshipEstablishment,
   withPlaybackView: IvSuccessView,
   withoutPlaybackView: IvSuccessWithoutPlaybackView
-)(implicit ec: ExecutionContext, val config: FrontendAppConfig)
+)(using ec: ExecutionContext, val config: FrontendAppConfig)
     extends FrontendBaseController with I18nSupport {
 
-  def onPageLoad: Action[AnyContent] = (identify andThen getData andThen requireData).async { implicit request =>
+  def onPageLoad: Action[AnyContent] = (identify andThen getData andThen requireData).async { request =>
+    given play.api.mvc.Request[AnyContent] = request
     request.userAnswers.get(UtrPage).map { utr =>
       def onRelationshipFound = {
 

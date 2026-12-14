@@ -38,7 +38,7 @@ class ErrorHandlerSpec extends SpecBase {
           pageTitle = "pageTitle",
           heading = "heading",
           message = "message"
-        )(fakeRequest),
+        )(using fakeRequest),
         1.seconds
       )
 

@@ -26,9 +26,9 @@ final case class UpstreamTaxEnrolmentsError(message: String) extends Exception(m
 
 object EnrolmentResponse {
 
-  import play.api.http.Status._
+  import play.api.http.Status.*
 
-  implicit lazy val httpReads: HttpReads[EnrolmentResponse] = new HttpReads[EnrolmentResponse] {
+  given httpReads: HttpReads[EnrolmentResponse] = new HttpReads[EnrolmentResponse] {
     override def read(method: String, url: String, response: HttpResponse): EnrolmentResponse =
       response.status match {
         case NO_CONTENT => EnrolmentCreated

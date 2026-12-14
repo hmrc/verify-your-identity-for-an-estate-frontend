@@ -20,14 +20,14 @@ import base.SpecBase
 import connectors.EstatesStoreConnector
 import models.EstatesStoreRequest
 import navigation.{FakeNavigator, Navigator}
-import org.mockito.ArgumentMatchers.{any, eq => eqTo}
+import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito
-import org.mockito.Mockito.{verify => verifyMock, when}
+import org.mockito.Mockito.{verify as verifyMock, when}
 import pages.{IsAgentManagingEstatePage, UtrPage}
 import play.api.inject.bind
 import play.api.mvc.Call
 import play.api.test.FakeRequest
-import play.api.test.Helpers._
+import play.api.test.Helpers.*
 import services.{FakeRelationshipEstablishmentService, RelationshipFound, RelationshipNotFound}
 import uk.gov.hmrc.http.HttpResponse
 import views.html.BeforeYouContinueView
@@ -59,7 +59,7 @@ class BeforeYouContinueControllerSpec extends SpecBase {
       status(result) mustEqual OK
 
       contentAsString(result) mustEqual
-        view(utr)(request, messages).toString
+        view(utr)(using request, messages).toString
 
       application.stop()
     }
@@ -71,7 +71,11 @@ class BeforeYouContinueControllerSpec extends SpecBase {
       val connector = Mockito.mock(classOf[EstatesStoreConnector])
 
       when(
-        connector.lock(eqTo(EstatesStoreRequest(userAnswersId, utr, managedByAgent, estateLocked)))(any(), any(), any())
+        connector.lock(eqTo(EstatesStoreRequest(userAnswersId, utr, managedByAgent, estateLocked)))(using
+          any(),
+          any(),
+          any()
+        )
       )
         .thenReturn(Future.successful(HttpResponse(CREATED, "")))
 
@@ -97,7 +101,7 @@ class BeforeYouContinueControllerSpec extends SpecBase {
       redirectLocation(result).value must include("0987654321")
 
       verifyMock(connector)
-        .lock(eqTo(EstatesStoreRequest(userAnswersId, utr, managedByAgent, estateLocked)))(any(), any(), any())
+        .lock(eqTo(EstatesStoreRequest(userAnswersId, utr, managedByAgent, estateLocked)))(using any(), any(), any())
 
       application.stop()
 

@@ -25,8 +25,10 @@ import scala.concurrent.{ExecutionContext, Future}
 
 class DataRetrievalActionImpl @Inject() (
   val sessionRepository: SessionRepository
-)(implicit val executionContext: ExecutionContext)
+)(using ec: ExecutionContext)
     extends DataRetrievalAction {
+
+  override protected val executionContext: ExecutionContext = ec
 
   override protected def transform[A](request: IdentifierRequest[A]): Future[OptionalDataRequest[A]] =
 

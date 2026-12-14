@@ -19,7 +19,7 @@ package controllers.actions
 import com.google.inject.Inject
 import models.requests.IdentifierRequest
 import play.api.Logging
-import play.api.mvc._
+import play.api.mvc.*
 import uk.gov.hmrc.auth.core.retrieve.v2.Retrievals
 import uk.gov.hmrc.auth.core.retrieve.~
 import uk.gov.hmrc.http.{HeaderCarrier, UnauthorizedException}
@@ -34,12 +34,14 @@ trait IdentifierAction
 class AuthenticatedIdentifierAction @Inject() (
   authFunctions: AuthPartialFunctions,
   val parser: BodyParsers.Default
-)(implicit val executionContext: ExecutionContext)
+)(using ec: ExecutionContext)
     extends IdentifierAction with Logging {
+
+  override protected val executionContext: ExecutionContext = ec
 
   override def invokeBlock[A](request: Request[A], block: IdentifierRequest[A] => Future[Result]): Future[Result] = {
 
-    implicit val hc: HeaderCarrier = HeaderCarrierConverter.fromRequestAndSession(request, request.session)
+    given hc: HeaderCarrier = HeaderCarrierConverter.fromRequestAndSession(request, request.session)
 
     authFunctions.authorised().retrieve(Retrievals.internalId and Retrievals.credentials and Retrievals.affinityGroup) {
       case Some(internalId) ~ Some(credentials) ~ Some(affinityGroup) =>

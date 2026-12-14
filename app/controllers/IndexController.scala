@@ -27,7 +27,8 @@ class IndexController @Inject() (
   view: IndexView
 ) extends FrontendBaseController with I18nSupport {
 
-  def onPageLoad: Action[AnyContent] = Action { implicit request =>
+  def onPageLoad: Action[AnyContent] = Action { request =>
+    given play.api.mvc.Request[AnyContent] = request
     Ok(view())
   }
 

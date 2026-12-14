@@ -20,14 +20,14 @@ import base.SpecBase
 import connectors.{EstatesStoreConnector, RelationshipEstablishmentConnector}
 import models.{EstatesStoreRequest, RelationshipEstablishmentStatus}
 import navigation.{FakeNavigator, Navigator}
-import org.mockito.ArgumentMatchers.{any, eq => eqTo}
+import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito
 import org.mockito.Mockito.{verify, when}
 import pages.{IsAgentManagingEstatePage, UtrPage}
 import play.api.inject.bind
 import play.api.mvc.Call
 import play.api.test.FakeRequest
-import play.api.test.Helpers._
+import play.api.test.Helpers.*
 import uk.gov.hmrc.http.HttpResponse
 
 import scala.concurrent.Future
@@ -57,7 +57,7 @@ class IvFailureControllerSpec extends SpecBase {
           .overrides(bind[Navigator].toInstance(fakeNavigator))
           .build()
 
-        val onIvFailureRoute = routes.IvFailureController.onEstateIvFailure.url
+        val onIvFailureRoute = routes.IvFailureController.onEstateIvFailure().url
 
         val request = FakeRequest(GET, s"$onIvFailureRoute")
 
@@ -82,14 +82,14 @@ class IvFailureControllerSpec extends SpecBase {
 
         val fakeNavigator = new FakeNavigator(Call("GET", "/foo"))
 
-        val onIvFailureRoute = routes.IvFailureController.onEstateIvFailure.url
+        val onIvFailureRoute = routes.IvFailureController.onEstateIvFailure().url
 
         val application = applicationBuilder(userAnswers = Some(answers))
           .overrides(bind[RelationshipEstablishmentConnector].toInstance(connector))
           .overrides(bind[Navigator].toInstance(fakeNavigator))
           .build()
 
-        when(connector.journeyId(any[String])(any(), any()))
+        when(connector.journeyId(any[String])(using any(), any()))
           .thenReturn(Future.successful(RelationshipEstablishmentStatus.Locked))
 
         val request = FakeRequest(GET, s"$onIvFailureRoute?journeyId=47a8a543-6961-4221-86e8-d22e2c3c91de")
@@ -98,7 +98,7 @@ class IvFailureControllerSpec extends SpecBase {
 
         status(result) mustEqual SEE_OTHER
 
-        redirectLocation(result).value mustEqual routes.IvFailureController.estateLocked.url
+        redirectLocation(result).value mustEqual routes.IvFailureController.estateLocked().url
 
         application.stop()
       }
@@ -119,10 +119,10 @@ class IvFailureControllerSpec extends SpecBase {
           )
           .build()
 
-        when(connector.journeyId(any[String])(any(), any()))
+        when(connector.journeyId(any[String])(using any(), any()))
           .thenReturn(Future.successful(RelationshipEstablishmentStatus.NotFound))
 
-        val onIvFailureRoute = routes.IvFailureController.onEstateIvFailure.url
+        val onIvFailureRoute = routes.IvFailureController.onEstateIvFailure().url
 
         val request = FakeRequest(GET, s"$onIvFailureRoute?journeyId=47a8a543-6961-4221-86e8-d22e2c3c91de")
 
@@ -130,7 +130,7 @@ class IvFailureControllerSpec extends SpecBase {
 
         status(result) mustEqual SEE_OTHER
 
-        redirectLocation(result).value mustEqual routes.IvFailureController.estateNotFound.url
+        redirectLocation(result).value mustEqual routes.IvFailureController.estateNotFound().url
 
         application.stop()
       }
@@ -151,10 +151,10 @@ class IvFailureControllerSpec extends SpecBase {
           )
           .build()
 
-        when(connector.journeyId(any[String])(any(), any()))
+        when(connector.journeyId(any[String])(using any(), any()))
           .thenReturn(Future.successful(RelationshipEstablishmentStatus.InProcessing))
 
-        val onIvFailureRoute = routes.IvFailureController.onEstateIvFailure.url
+        val onIvFailureRoute = routes.IvFailureController.onEstateIvFailure().url
 
         val request = FakeRequest(GET, s"$onIvFailureRoute?journeyId=47a8a543-6961-4221-86e8-d22e2c3c91de")
 
@@ -162,7 +162,7 @@ class IvFailureControllerSpec extends SpecBase {
 
         status(result) mustEqual SEE_OTHER
 
-        redirectLocation(result).value mustEqual routes.IvFailureController.estateStillProcessing.url
+        redirectLocation(result).value mustEqual routes.IvFailureController.estateStillProcessing().url
 
         application.stop()
       }
@@ -174,7 +174,7 @@ class IvFailureControllerSpec extends SpecBase {
 
         val fakeNavigator = new FakeNavigator(Call("GET", "/foo"))
 
-        val onLockedRoute  = routes.IvFailureController.estateLocked.url
+        val onLockedRoute  = routes.IvFailureController.estateLocked().url
         val utr            = "3000000001"
         val managedByAgent = true
         val estateLocked   = true
@@ -183,7 +183,11 @@ class IvFailureControllerSpec extends SpecBase {
 
         when(
           connector
-            .lock(eqTo(EstatesStoreRequest(userAnswersId, utr, managedByAgent, estateLocked)))(any(), any(), any())
+            .lock(eqTo(EstatesStoreRequest(userAnswersId, utr, managedByAgent, estateLocked)))(using
+              any(),
+              any(),
+              any()
+            )
         ).thenReturn(Future.successful(HttpResponse(CREATED, "")))
 
         val answers = emptyUserAnswers
@@ -210,14 +214,14 @@ class IvFailureControllerSpec extends SpecBase {
         )
 
         verify(connector)
-          .lock(eqTo(EstatesStoreRequest(userAnswersId, utr, managedByAgent, estateLocked)))(any(), any(), any())
+          .lock(eqTo(EstatesStoreRequest(userAnswersId, utr, managedByAgent, estateLocked)))(using any(), any(), any())
 
         application.stop()
       }
 
       "return OK and the correct view for a GET for not found route" in {
 
-        val onLockedRoute = routes.IvFailureController.estateNotFound.url
+        val onLockedRoute = routes.IvFailureController.estateNotFound().url
 
         val answers = emptyUserAnswers
           .set(UtrPage, "1234567890")
@@ -241,7 +245,7 @@ class IvFailureControllerSpec extends SpecBase {
 
       "return OK and the correct view for a GET for still processing route" in {
 
-        val onLockedRoute = routes.IvFailureController.estateStillProcessing.url
+        val onLockedRoute = routes.IvFailureController.estateStillProcessing().url
 
         val answers = emptyUserAnswers
           .set(UtrPage, "1234567891")
@@ -263,7 +267,7 @@ class IvFailureControllerSpec extends SpecBase {
 
         val application = applicationBuilder(userAnswers = None).build()
 
-        val onLockedRoute = routes.IvFailureController.estateLocked.url
+        val onLockedRoute = routes.IvFailureController.estateLocked().url
 
         val request = FakeRequest(GET, onLockedRoute)
 
@@ -312,10 +316,10 @@ class IvFailureControllerSpec extends SpecBase {
         .overrides(bind[RelationshipEstablishmentConnector].toInstance(connector))
         .build()
 
-      when(connector.journeyId(any[String])(any(), any()))
+      when(connector.journeyId(any[String])(using any(), any()))
         .thenReturn(Future.successful(RelationshipEstablishmentStatus.UnsupportedRelationshipStatus("unexpected")))
 
-      val request = FakeRequest(GET, s"${routes.IvFailureController.onEstateIvFailure.url}?journeyId=abc123")
+      val request = FakeRequest(GET, s"${routes.IvFailureController.onEstateIvFailure().url}?journeyId=abc123")
 
       val result = route(application, request).value
 
@@ -340,10 +344,10 @@ class IvFailureControllerSpec extends SpecBase {
         .overrides(bind[RelationshipEstablishmentConnector].toInstance(connector))
         .build()
 
-      when(connector.journeyId(any[String])(any(), any()))
+      when(connector.journeyId(any[String])(using any(), any()))
         .thenReturn(Future.successful(RelationshipEstablishmentStatus.UpstreamRelationshipError("500")))
 
-      val request = FakeRequest(GET, s"${routes.IvFailureController.onEstateIvFailure.url}?journeyId=abc123")
+      val request = FakeRequest(GET, s"${routes.IvFailureController.onEstateIvFailure().url}?journeyId=abc123")
 
       val result = route(application, request).value
 
@@ -360,7 +364,7 @@ class IvFailureControllerSpec extends SpecBase {
         .overrides(bind[RelationshipEstablishmentConnector].toInstance(connector))
         .build()
 
-      val request = FakeRequest(GET, s"${routes.IvFailureController.onEstateIvFailure.url}?journeyId=abc123")
+      val request = FakeRequest(GET, s"${routes.IvFailureController.onEstateIvFailure().url}?journeyId=abc123")
 
       val result = route(application, request).value
 
@@ -375,7 +379,7 @@ class IvFailureControllerSpec extends SpecBase {
 
       val application = applicationBuilder(userAnswers = Some(emptyUserAnswers)).build()
 
-      val request = FakeRequest(GET, routes.IvFailureController.estateLocked.url)
+      val request = FakeRequest(GET, routes.IvFailureController.estateLocked().url)
 
       val result = route(application, request).value
 
@@ -390,7 +394,7 @@ class IvFailureControllerSpec extends SpecBase {
 
       val application = applicationBuilder(userAnswers = Some(emptyUserAnswers)).build()
 
-      val request = FakeRequest(GET, routes.IvFailureController.estateNotFound.url)
+      val request = FakeRequest(GET, routes.IvFailureController.estateNotFound().url)
 
       val result = route(application, request).value
 
@@ -405,7 +409,7 @@ class IvFailureControllerSpec extends SpecBase {
 
       val application = applicationBuilder(userAnswers = Some(emptyUserAnswers)).build()
 
-      val request = FakeRequest(GET, routes.IvFailureController.estateStillProcessing.url)
+      val request = FakeRequest(GET, routes.IvFailureController.estateStillProcessing().url)
 
       val result = route(application, request).value
 

@@ -18,7 +18,7 @@ package controllers
 
 import config.FrontendAppConfig
 import connectors.EstatesStoreConnector
-import controllers.actions._
+import controllers.actions.*
 import javax.inject.Inject
 import models.EstatesStoreRequest
 import pages.{IsAgentManagingEstatePage, UtrPage}
@@ -39,10 +39,11 @@ class BeforeYouContinueController @Inject() (
   val controllerComponents: MessagesControllerComponents,
   view: BeforeYouContinueView,
   connector: EstatesStoreConnector
-)(implicit ec: ExecutionContext, config: FrontendAppConfig)
+)(using ec: ExecutionContext, config: FrontendAppConfig)
     extends FrontendBaseController with I18nSupport {
 
-  def onPageLoad: Action[AnyContent] = (identify andThen getData andThen requireData).async { implicit request =>
+  def onPageLoad: Action[AnyContent] = (identify andThen getData andThen requireData).async { request =>
+    given play.api.mvc.Request[AnyContent] = request
     request.userAnswers.get(UtrPage) map { utr =>
       relationship.check(request.internalId, utr) flatMap {
         case RelationshipFound    =>
@@ -54,7 +55,8 @@ class BeforeYouContinueController @Inject() (
     } getOrElse Future.successful(Redirect(controllers.routes.SessionExpiredController.onPageLoad))
   }
 
-  def onSubmit: Action[AnyContent] = (identify andThen getData andThen requireData).async { implicit request =>
+  def onSubmit: Action[AnyContent] = (identify andThen getData andThen requireData).async { request =>
+    given play.api.mvc.Request[AnyContent] = request
     (for {
       utr              <- request.userAnswers.get(UtrPage)
       isManagedByAgent <- request.userAnswers.get(IsAgentManagingEstatePage)
