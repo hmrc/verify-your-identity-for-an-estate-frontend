@@ -50,4 +50,5 @@ class SubmitButtonSpec extends ViewSpecBase {
       assertContainsText(doc, messages("site.continue"))
     }
   }
+
 }

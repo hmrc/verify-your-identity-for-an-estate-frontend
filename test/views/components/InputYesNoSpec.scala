@@ -59,4 +59,5 @@ class InputYesNoSpec extends ViewSpecBase {
       assertContainsRadioButton(doc, "value-no", "value", "false", isChecked = false)
     }
   }
+
 }

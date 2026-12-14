@@ -65,4 +65,5 @@ class HeadingWithCaptionSpec extends ViewSpecBase {
       assertContainsText(doc, messages(s"$headingPrefix.heading"))
     }
   }
+
 }

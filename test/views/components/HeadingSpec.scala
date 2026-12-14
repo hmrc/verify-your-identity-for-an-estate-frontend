@@ -67,4 +67,5 @@ class HeadingSpec extends ViewSpecBase {
       assertContainsText(doc, messages("index.heading"))
     }
   }
+
 }

@@ -42,7 +42,7 @@ class LinkSpec extends ViewSpecBase {
 
       val link = doc.select("a#estate-link")
       link.attr("target") mustBe "_blank"
-      link.attr("rel") mustBe "noreferrer noopener"
+      link.attr("rel")    mustBe "noreferrer noopener"
       assertContainsText(doc, messages("site.continue"))
     }
 
@@ -56,4 +56,5 @@ class LinkSpec extends ViewSpecBase {
       assertContainsText(doc, messages("site.continue"))
     }
   }
+
 }

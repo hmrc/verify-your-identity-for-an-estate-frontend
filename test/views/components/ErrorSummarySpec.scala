@@ -50,4 +50,5 @@ class ErrorSummarySpec extends ViewSpecBase {
       assertContainsText(doc, messages("error.summary.title"))
     }
   }
+
 }

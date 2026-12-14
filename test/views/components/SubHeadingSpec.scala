@@ -66,4 +66,5 @@ class SubHeadingSpec extends ViewSpecBase {
       assertContainsText(doc, messages(messageKey, param))
     }
   }
+
 }
