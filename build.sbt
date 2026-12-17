@@ -24,6 +24,7 @@ lazy val microservice = Project("verify-your-identity-for-an-estate-frontend", f
       "-feature",
       "-Wconf:src=routes/.*:s",
       "-Wconf:msg=unused import&src=html/.*:s",
+      "-Wconf:msg=unused explicit parameter:s",
       "-Wconf:msg=Implicit parameters should be provided with a `using` clause:s"
     ),
     libraryDependencies ++= AppDependencies(),
