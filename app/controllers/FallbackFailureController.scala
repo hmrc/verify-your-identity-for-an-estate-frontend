@@ -29,11 +29,12 @@ import scala.concurrent.ExecutionContext
 class FallbackFailureController @Inject() (
   val controllerComponents: MessagesControllerComponents,
   errorHandler: ErrorHandler
-)(implicit val ec: ExecutionContext)
+)(using ec: ExecutionContext)
     extends FrontendBaseController with I18nSupport with Logging {
 
-  def onPageLoad: Action[AnyContent] = Action.async { implicit request =>
-    val errorMessage =
+  def onPageLoad: Action[AnyContent] = Action.async { request =>
+    given play.api.mvc.Request[AnyContent] = request
+    val errorMessage                       =
       s"[Verifying][Estates IV][Session ID: ${Session.id(hc)}] Estates IV encountered a problem that could not be recovered from"
     logger.error(errorMessage)
     errorHandler.internalServerErrorTemplate.map(html => InternalServerError(html))

@@ -26,14 +26,14 @@ import play.api.Application
 import play.api.inject.bind
 import play.api.inject.guice.GuiceApplicationBuilder
 import play.api.test.FakeRequest
-import play.api.test.Helpers._
+import play.api.test.Helpers.*
 import uk.gov.hmrc.http.HeaderCarrier
 import utils.WireMockHelper
 
 class TestRelationshipEstablishmentControllerSpec
     extends AnyWordSpec with Matchers with OptionValues with ScalaFutures with WireMockHelper {
 
-  implicit lazy val hc: HeaderCarrier = HeaderCarrier()
+  given hc: HeaderCarrier = HeaderCarrier()
 
   private lazy val app: Application = new GuiceApplicationBuilder()
     .overrides(bind[IdentifierAction].to[FakeIdentifierAction])
@@ -76,7 +76,7 @@ class TestRelationshipEstablishmentControllerSpec
       val result = controller.check("not-a-utr")(FakeRequest())
 
       status(result)                 mustBe SEE_OTHER
-      redirectLocation(result).value mustBe controllers.routes.IvFailureController.onEstateIvFailure.url
+      redirectLocation(result).value mustBe controllers.routes.IvFailureController.onEstateIvFailure().url
     }
   }
 

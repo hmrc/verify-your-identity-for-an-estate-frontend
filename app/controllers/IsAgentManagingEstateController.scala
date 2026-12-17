@@ -16,7 +16,7 @@
 
 package controllers
 
-import controllers.actions._
+import controllers.actions.*
 import forms.IsAgentManagingEstateFormProvider
 import javax.inject.Inject
 import models.Mode
@@ -42,50 +42,50 @@ class IsAgentManagingEstateController @Inject() (
   val controllerComponents: MessagesControllerComponents,
   view: IsAgentManagingEstateView,
   relationship: RelationshipEstablishment
-)(implicit ec: ExecutionContext)
+)(using ec: ExecutionContext)
     extends FrontendBaseController with I18nSupport {
 
   val form = formProvider()
 
-  def onPageLoad(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData).async {
-    implicit request =>
-      request.userAnswers.get(UtrPage) map { utr =>
-        lazy val body = {
-          val preparedForm = request.userAnswers.get(IsAgentManagingEstatePage) match {
-            case None        => form
-            case Some(value) => form.fill(value)
-          }
-
-          Future.successful(Ok(view(preparedForm, mode, utr)))
+  def onPageLoad(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData).async { request =>
+    given play.api.mvc.Request[AnyContent] = request
+    request.userAnswers.get(UtrPage) map { utr =>
+      lazy val body = {
+        val preparedForm = request.userAnswers.get(IsAgentManagingEstatePage) match {
+          case None        => form
+          case Some(value) => form.fill(value)
         }
 
-        relationship.check(request.internalId, utr) flatMap {
-          case RelationshipFound    =>
-            Future.successful(Redirect(controllers.routes.IvSuccessController.onPageLoad))
-          case RelationshipNotFound =>
-            body
-        }
+        Future.successful(Ok(view(preparedForm, mode, utr)))
+      }
 
-      } getOrElse Future.successful(Redirect(controllers.routes.SessionExpiredController.onPageLoad))
+      relationship.check(request.internalId, utr) flatMap {
+        case RelationshipFound    =>
+          Future.successful(Redirect(controllers.routes.IvSuccessController.onPageLoad))
+        case RelationshipNotFound =>
+          body
+      }
+
+    } getOrElse Future.successful(Redirect(controllers.routes.SessionExpiredController.onPageLoad))
 
   }
 
-  def onSubmit(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData).async {
-    implicit request =>
-      form
-        .bindFromRequest()
-        .fold(
-          formWithErrors =>
-            (for {
-              utr <- request.userAnswers.get(UtrPage)
-            } yield Future.successful(BadRequest(view(formWithErrors, mode, utr)))) getOrElse Future
-              .successful(Redirect(controllers.routes.SessionExpiredController.onPageLoad)),
-          value =>
-            for {
-              updatedAnswers <- Future.fromTry(request.userAnswers.set(IsAgentManagingEstatePage, value))
-              _              <- sessionRepository.set(updatedAnswers)
-            } yield Redirect(navigator.nextPage(IsAgentManagingEstatePage, mode, updatedAnswers))
-        )
+  def onSubmit(mode: Mode): Action[AnyContent] = (identify andThen getData andThen requireData).async { request =>
+    given play.api.mvc.Request[AnyContent] = request
+    form
+      .bindFromRequest()
+      .fold(
+        formWithErrors =>
+          (for {
+            utr <- request.userAnswers.get(UtrPage)
+          } yield Future.successful(BadRequest(view(formWithErrors, mode, utr)))) getOrElse Future
+            .successful(Redirect(controllers.routes.SessionExpiredController.onPageLoad)),
+        value =>
+          for {
+            updatedAnswers <- Future.fromTry(request.userAnswers.set(IsAgentManagingEstatePage, value))
+            _              <- sessionRepository.set(updatedAnswers)
+          } yield Redirect(navigator.nextPage(IsAgentManagingEstatePage, mode, updatedAnswers))
+      )
   }
 
 }

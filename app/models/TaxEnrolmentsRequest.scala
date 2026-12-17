@@ -22,7 +22,7 @@ final case class TaxEnrolmentsRequest(utr: String)
 
 object TaxEnrolmentsRequest {
 
-  implicit val writes: Writes[TaxEnrolmentsRequest] = Writes { request =>
+  given writes: Writes[TaxEnrolmentsRequest] = Writes { request =>
     Json.obj(
       "identifiers" -> Json.arr(
         Json.obj(
