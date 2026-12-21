@@ -33,7 +33,7 @@ class IvSuccessWithoutPlaybackViewSpec extends ViewBehaviours {
 
       val view = application.injector.instanceOf[IvSuccessWithoutPlaybackView]
 
-      val applyView = view.apply(utr)(fakeRequest, messages)
+      val applyView = view.apply(utr)(using fakeRequest, messages)
 
       behave like normalPageTitleWithCaption(
         applyView,
@@ -52,7 +52,7 @@ class IvSuccessWithoutPlaybackViewSpec extends ViewBehaviours {
 
       val view = viewFor[IvSuccessWithoutPlaybackView](Some(emptyUserAnswers))
 
-      val applyView = view.apply(utr)(fakeRequest, messages)
+      val applyView = view.apply(utr)(using fakeRequest, messages)
 
       val doc = asDocument(applyView)
       assertContainsText(doc, messages("utr.caption", utr))

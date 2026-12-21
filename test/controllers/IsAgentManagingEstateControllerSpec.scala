@@ -28,7 +28,7 @@ import play.api.data.Form
 import play.api.inject.bind
 import play.api.mvc.Call
 import play.api.test.FakeRequest
-import play.api.test.Helpers._
+import play.api.test.Helpers.*
 import repositories.SessionRepository
 import services.{FakeRelationshipEstablishmentService, RelationshipNotFound}
 import views.html.IsAgentManagingEstateView
@@ -70,7 +70,7 @@ class IsAgentManagingEstateControllerSpec extends SpecBase {
       status(result) mustEqual OK
 
       contentAsString(result) mustEqual
-        view(form, NormalMode, utr)(request, messages).toString
+        view(form, NormalMode, utr)(using request, messages).toString
 
       application.stop()
     }
@@ -98,7 +98,7 @@ class IsAgentManagingEstateControllerSpec extends SpecBase {
       status(result) mustEqual OK
 
       contentAsString(result) mustEqual
-        view(form.fill(true), NormalMode, utr)(request, messages).toString
+        view(form.fill(true), NormalMode, utr)(using request, messages).toString
 
       application.stop()
     }
@@ -152,7 +152,7 @@ class IsAgentManagingEstateControllerSpec extends SpecBase {
       status(result) mustEqual BAD_REQUEST
 
       contentAsString(result) mustEqual
-        view(boundForm, NormalMode, utr)(request, messages).toString
+        view(boundForm, NormalMode, utr)(using request, messages).toString
 
       application.stop()
     }

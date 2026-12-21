@@ -21,6 +21,7 @@ import config.FrontendAppConfig
 import javax.inject.Inject
 import models.EstatesStoreRequest
 import play.api.libs.json.{Json, Writes}
+import play.api.libs.ws.writeableOf_JsValue
 import uk.gov.hmrc.http.HttpReads.Implicits
 import uk.gov.hmrc.http.HttpReads.Implicits.{readEitherOf, throwOnFailure}
 import uk.gov.hmrc.http.{HeaderCarrier, HttpReads, HttpResponse, StringContextOps}
@@ -32,12 +33,12 @@ class EstatesStoreConnector @Inject() (http: HttpClientV2, config: FrontendAppCo
 
   val url: String = config.estatesStoreUrl + "/lock"
 
-  implicit def httpResponse: HttpReads[HttpResponse] =
-    throwOnFailure(readEitherOf[HttpResponse](Implicits.readRaw))
+  given httpResponse: HttpReads[HttpResponse] =
+    throwOnFailure(readEitherOf[HttpResponse](using Implicits.readRaw))
 
   def lock(
     request: EstatesStoreRequest
-  )(implicit hc: HeaderCarrier, ec: ExecutionContext, writes: Writes[EstatesStoreRequest]): Future[HttpResponse] =
+  )(using hc: HeaderCarrier, ec: ExecutionContext, writes: Writes[EstatesStoreRequest]): Future[HttpResponse] =
     http
       .post(url"$url")
       .withBody(Json.toJson(request))

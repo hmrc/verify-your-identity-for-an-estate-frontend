@@ -201,12 +201,12 @@ class ConstraintsSpec extends AnyWordSpec with Matchers with ScalaCheckPropertyC
   "inRange" must {
 
     "return Valid when value is within range" in {
-      val result = inRange[Int](1, 5, "error.range")(implicitly)(3)
+      val result = inRange[Int](1, 5, "error.range")(3)
       result mustEqual Valid
     }
 
     "return Invalid when value is above maximum" in {
-      val result = inRange[Int](1, 5, "error.range")(implicitly)(6)
+      val result = inRange[Int](1, 5, "error.range")(6)
       result mustEqual Invalid("error.range", 1, 5)
     }
   }

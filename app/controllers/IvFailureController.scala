@@ -43,20 +43,20 @@ class IvFailureController @Inject() (
   relationshipEstablishmentConnector: RelationshipEstablishmentConnector,
   connector: EstatesStoreConnector,
   appConfig: FrontendAppConfig
-)(implicit ec: ExecutionContext)
+)(using ec: ExecutionContext)
     extends FrontendBaseController with I18nSupport with Logging {
 
-  private def renderFailureReason(utr: String, journeyId: String)(implicit hc: HeaderCarrier): Future[Result] =
+  private def renderFailureReason(utr: String, journeyId: String)(using hc: HeaderCarrier): Future[Result] =
     relationshipEstablishmentConnector.journeyId(journeyId) map {
       case RelationshipEstablishmentStatus.Locked       =>
         logger.info(s"[IvFailure][status] $utr is locked")
-        Redirect(routes.IvFailureController.estateLocked)
+        Redirect(routes.IvFailureController.estateLocked())
       case RelationshipEstablishmentStatus.NotFound     =>
         logger.info(s"[IvFailure][status] $utr was not found")
-        Redirect(routes.IvFailureController.estateNotFound)
+        Redirect(routes.IvFailureController.estateNotFound())
       case RelationshipEstablishmentStatus.InProcessing =>
         logger.info(s"[IvFailure][status] $utr is processing")
-        Redirect(routes.IvFailureController.estateStillProcessing)
+        Redirect(routes.IvFailureController.estateStillProcessing())
       case UnsupportedRelationshipStatus(reason)        =>
         logger.warn(s"[IvFailure][status] Unsupported IV failure reason: $reason")
         Redirect(controllers.routes.FallbackFailureController.onPageLoad)
@@ -65,27 +65,28 @@ class IvFailureController @Inject() (
         Redirect(controllers.routes.FallbackFailureController.onPageLoad)
     }
 
-  def onEstateIvFailure(): Action[AnyContent] = (identify andThen getData andThen requireData).async {
-    implicit request =>
-      request.userAnswers.get(UtrPage) match {
-        case Some(utr) =>
-          val queryString = request.getQueryString("journeyId")
+  def onEstateIvFailure(): Action[AnyContent] = (identify andThen getData andThen requireData).async { request =>
+    given play.api.mvc.Request[AnyContent] = request
+    request.userAnswers.get(UtrPage) match {
+      case Some(utr) =>
+        val queryString = request.getQueryString("journeyId")
 
-          queryString.fold {
-            logger.warn(
-              s"[IVFailureController][onEstateIvFailure] unable to retrieve a journeyId to determine the reason"
-            )
-            Future.successful(Redirect(controllers.routes.FallbackFailureController.onPageLoad))
-          } { journeyId =>
-            renderFailureReason(utr, journeyId)
-          }
-        case None      =>
-          logger.warn(s"[IVFailureController][onEstateIvFailure] unable to retrieve a UTR")
+        queryString.fold {
+          logger.warn(
+            s"[IVFailureController][onEstateIvFailure] unable to retrieve a journeyId to determine the reason"
+          )
           Future.successful(Redirect(controllers.routes.FallbackFailureController.onPageLoad))
-      }
+        } { journeyId =>
+          renderFailureReason(utr, journeyId)
+        }
+      case None      =>
+        logger.warn(s"[IVFailureController][onEstateIvFailure] unable to retrieve a UTR")
+        Future.successful(Redirect(controllers.routes.FallbackFailureController.onPageLoad))
+    }
   }
 
-  def estateLocked(): Action[AnyContent] = (identify andThen getData andThen requireData).async { implicit request =>
+  def estateLocked(): Action[AnyContent] = (identify andThen getData andThen requireData).async { request =>
+    given play.api.mvc.Request[AnyContent] = request
     (for {
       utr              <- request.userAnswers.get(UtrPage)
       isManagedByAgent <- request.userAnswers.get(IsAgentManagingEstatePage)
@@ -95,17 +96,18 @@ class IvFailureController @Inject() (
     }) getOrElse Future.successful(Redirect(controllers.routes.SessionExpiredController.onPageLoad))
   }
 
-  def estateNotFound(): Action[AnyContent] = (identify andThen getData andThen requireData).async { implicit request =>
+  def estateNotFound(): Action[AnyContent] = (identify andThen getData andThen requireData).async { request =>
+    given play.api.mvc.Request[AnyContent] = request
     request.userAnswers.get(UtrPage) map { utr =>
       Future.successful(Ok(notFoundView(utr)))
     } getOrElse Future.successful(Redirect(controllers.routes.SessionExpiredController.onPageLoad))
   }
 
-  def estateStillProcessing(): Action[AnyContent] = (identify andThen getData andThen requireData).async {
-    implicit request =>
-      request.userAnswers.get(UtrPage) map { utr =>
-        Future.successful(Ok(stillProcessingView(utr)))
-      } getOrElse Future.successful(Redirect(controllers.routes.SessionExpiredController.onPageLoad))
+  def estateStillProcessing(): Action[AnyContent] = (identify andThen getData andThen requireData).async { request =>
+    given play.api.mvc.Request[AnyContent] = request
+    request.userAnswers.get(UtrPage) map { utr =>
+      Future.successful(Ok(stillProcessingView(utr)))
+    } getOrElse Future.successful(Redirect(controllers.routes.SessionExpiredController.onPageLoad))
   }
 
   def onSubmit: Action[AnyContent] = Action { _ =>

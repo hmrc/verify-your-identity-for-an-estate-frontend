@@ -27,7 +27,7 @@ class FakeRelationshipEstablishmentService(response: RelationEstablishmentStatus
 
   override def authConnector: AuthConnector = new FakeAuthConnector(Future.successful(()))
 
-  override def check(internalId: String, utr: String)(implicit
+  override def check(internalId: String, utr: String)(using
     request: Request[AnyContent]
   ): Future[RelationEstablishmentStatus] = Future.successful(response)
 

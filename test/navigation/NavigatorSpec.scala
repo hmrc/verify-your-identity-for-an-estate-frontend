@@ -17,8 +17,8 @@
 package navigation
 
 import base.SpecBase
-import models._
-import pages._
+import models.*
+import pages.*
 
 class NavigatorSpec extends SpecBase {
 

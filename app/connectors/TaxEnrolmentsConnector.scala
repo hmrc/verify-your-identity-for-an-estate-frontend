@@ -21,6 +21,7 @@ import config.FrontendAppConfig
 import javax.inject.Inject
 import models.{EnrolmentResponse, TaxEnrolmentsRequest}
 import play.api.libs.json.{Json, Writes}
+import play.api.libs.ws.writeableOf_JsValue
 import uk.gov.hmrc.http.{HeaderCarrier, StringContextOps}
 import uk.gov.hmrc.http.client.HttpClientV2
 
@@ -32,7 +33,7 @@ class TaxEnrolmentsConnector @Inject() (http: HttpClientV2, config: FrontendAppC
 
   def enrol(
     request: TaxEnrolmentsRequest
-  )(implicit hc: HeaderCarrier, ec: ExecutionContext, writes: Writes[TaxEnrolmentsRequest]): Future[EnrolmentResponse] =
+  )(using hc: HeaderCarrier, ec: ExecutionContext, writes: Writes[TaxEnrolmentsRequest]): Future[EnrolmentResponse] =
     http
       .put(url"$url")
       .withBody(Json.toJson(request))

@@ -38,11 +38,12 @@ class SaveUTRController @Inject() (
   sessionRepository: SessionRepository,
   relationship: RelationshipEstablishment,
   errorHandler: ErrorHandler
-)(implicit ec: ExecutionContext)
+)(using ec: ExecutionContext)
     extends FrontendBaseController with Logging {
 
-  def save(utr: String): Action[AnyContent] = (identify andThen getData).async { implicit request =>
-    val utrPattern = """^\d{10}$""".r
+  def save(utr: String): Action[AnyContent] = (identify andThen getData).async { request =>
+    given play.api.mvc.Request[AnyContent] = request
+    val utrPattern                         = """^\d{10}$""".r
 
     utr match {
       case utrPattern() =>

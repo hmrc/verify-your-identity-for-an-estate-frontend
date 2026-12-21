@@ -15,7 +15,7 @@
  *@
 
 @import config.FrontendAppConfig
-@import controllers.routes._
+@import controllers.routes.*
 @import views.html.components.{Link, HeadingWithCaption, SubmitButton}
 
 @this(
@@ -27,7 +27,7 @@
     link: Link
 )
 
-@(isAgent: Boolean, utr: String)(implicit request: RequestHeader, messages: Messages)
+@(isAgent: Boolean, utr: String)(using request: RequestHeader, messages: Messages)
 
 @main_template(
  title = messages("ivSuccess.agent.title")

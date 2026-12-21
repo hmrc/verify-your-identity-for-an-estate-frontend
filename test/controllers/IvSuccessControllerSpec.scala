@@ -19,14 +19,14 @@ package controllers
 import base.SpecBase
 import connectors.TaxEnrolmentsConnector
 import models.UserAnswers
-import org.mockito.ArgumentMatchers.{any, eq => eqTo}
+import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito
-import org.mockito.Mockito.{reset, verify => verifyMock, when}
+import org.mockito.Mockito.{reset, verify as verifyMock, when}
 import org.scalatest.BeforeAndAfterAll
 import pages.{IsAgentManagingEstatePage, UtrPage}
 import play.api.inject.bind
 import play.api.test.FakeRequest
-import play.api.test.Helpers._
+import play.api.test.Helpers.*
 import services.{RelationshipEstablishment, RelationshipFound, RelationshipNotFound}
 import views.html.{IvSuccessView, IvSuccessWithoutPlaybackView}
 
@@ -63,9 +63,9 @@ class IvSuccessControllerSpec extends SpecBase with BeforeAndAfterAll {
 
       val view = application.injector.instanceOf[IvSuccessView]
 
-      val viewAsString = view(isAgent = false, utr)(request, messages).toString
+      val viewAsString = view(isAgent = false, utr)(using request, messages).toString
 
-      when(mockRelationshipEstablishment.check(eqTo("id"), eqTo(utr))(any()))
+      when(mockRelationshipEstablishment.check(eqTo("id"), eqTo(utr))(using any()))
         .thenReturn(Future.successful(RelationshipFound))
 
       val result = route(application, request).value
@@ -74,7 +74,7 @@ class IvSuccessControllerSpec extends SpecBase with BeforeAndAfterAll {
 
       contentAsString(result) mustEqual viewAsString
 
-      verifyMock(mockRelationshipEstablishment).check(eqTo("id"), eqTo(utr))(any())
+      verifyMock(mockRelationshipEstablishment).check(eqTo("id"), eqTo(utr))(using any())
 
       reset(connector)
       reset(mockRelationshipEstablishment)
@@ -103,9 +103,9 @@ class IvSuccessControllerSpec extends SpecBase with BeforeAndAfterAll {
 
       val view = application.injector.instanceOf[IvSuccessWithoutPlaybackView]
 
-      val viewAsString = view(utr)(request, messages).toString
+      val viewAsString = view(utr)(using request, messages).toString
 
-      when(mockRelationshipEstablishment.check(eqTo("id"), eqTo(utr))(any()))
+      when(mockRelationshipEstablishment.check(eqTo("id"), eqTo(utr))(using any()))
         .thenReturn(Future.successful(RelationshipFound))
 
       val result = route(application, request).value
@@ -114,7 +114,7 @@ class IvSuccessControllerSpec extends SpecBase with BeforeAndAfterAll {
 
       contentAsString(result) mustEqual viewAsString
 
-      verifyMock(mockRelationshipEstablishment).check(eqTo("id"), eqTo(utr))(any())
+      verifyMock(mockRelationshipEstablishment).check(eqTo("id"), eqTo(utr))(using any())
 
       reset(connector)
       reset(mockRelationshipEstablishment)
@@ -143,9 +143,9 @@ class IvSuccessControllerSpec extends SpecBase with BeforeAndAfterAll {
 
       val view = application.injector.instanceOf[IvSuccessView]
 
-      val viewAsString = view(isAgent = true, utr)(request, messages).toString
+      val viewAsString = view(isAgent = true, utr)(using request, messages).toString
 
-      when(mockRelationshipEstablishment.check(eqTo("id"), eqTo(utr))(any()))
+      when(mockRelationshipEstablishment.check(eqTo("id"), eqTo(utr))(using any()))
         .thenReturn(Future.successful(RelationshipFound))
 
       val result = route(application, request).value
@@ -154,7 +154,7 @@ class IvSuccessControllerSpec extends SpecBase with BeforeAndAfterAll {
 
       contentAsString(result) mustEqual viewAsString
 
-      verifyMock(mockRelationshipEstablishment).check(eqTo("id"), eqTo(utr))(any())
+      verifyMock(mockRelationshipEstablishment).check(eqTo("id"), eqTo(utr))(using any())
 
       reset(connector)
       reset(mockRelationshipEstablishment)
@@ -245,9 +245,9 @@ class IvSuccessControllerSpec extends SpecBase with BeforeAndAfterAll {
 
       val view = application.injector.instanceOf[IvSuccessView]
 
-      val viewAsString = view(isAgent = false, utr)(request, messages).toString
+      val viewAsString = view(isAgent = false, utr)(using request, messages).toString
 
-      when(mockRelationshipEstablishment.check(eqTo("id"), eqTo(utr))(any()))
+      when(mockRelationshipEstablishment.check(eqTo("id"), eqTo(utr))(using any()))
         .thenReturn(Future.successful(RelationshipFound))
 
       val result = route(application, request).value
@@ -256,7 +256,7 @@ class IvSuccessControllerSpec extends SpecBase with BeforeAndAfterAll {
 
       contentAsString(result) mustEqual viewAsString
 
-      verifyMock(mockRelationshipEstablishment).check(eqTo("id"), eqTo(utr))(any())
+      verifyMock(mockRelationshipEstablishment).check(eqTo("id"), eqTo(utr))(using any())
 
       reset(connector)
       reset(mockRelationshipEstablishment)
@@ -281,14 +281,14 @@ class IvSuccessControllerSpec extends SpecBase with BeforeAndAfterAll {
 
         val request = FakeRequest(GET, controllers.routes.IvSuccessController.onPageLoad.url)
 
-        when(mockRelationshipEstablishment.check(eqTo("id"), eqTo(utr))(any()))
+        when(mockRelationshipEstablishment.check(eqTo("id"), eqTo(utr))(using any()))
           .thenReturn(Future.successful(RelationshipNotFound))
 
         val result = route(application, request).value
 
         status(result) mustEqual SEE_OTHER
 
-        verifyMock(mockRelationshipEstablishment).check(eqTo("id"), eqTo(utr))(any())
+        verifyMock(mockRelationshipEstablishment).check(eqTo("id"), eqTo(utr))(using any())
 
         reset(connector)
         reset(mockRelationshipEstablishment)
