@@ -14,23 +14,18 @@
  * limitations under the License.
  *@
 
-@import config.FrontendAppConfig
 @import views.html.components.Heading
 
 @this(
-    appConfig: FrontendAppConfig,
     mainTemplate: MainTemplate,
     headingComp: Heading
 )
 
 @(pageTitle: String, heading: String, message: String)(using request: RequestHeader, messages: Messages)
 
-    @contentHeader = {
-        @headingComp(heading)
-    }
-
     @mainContent = {
+        @headingComp(heading)
         <p class="govuk-body">@message</p>
     }
 
-@mainTemplate(title = pageTitle, contentHeader = Some(contentHeader))(mainContent = mainContent)
+@mainTemplate(title = pageTitle)(mainContent = mainContent)

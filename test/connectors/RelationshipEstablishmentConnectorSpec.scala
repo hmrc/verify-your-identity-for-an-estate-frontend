@@ -121,6 +121,24 @@ class RelationshipEstablishmentConnectorSpec
           status mustBe a[RelationshipEstablishmentStatus.UnsupportedRelationshipStatus]
         }
       }
+
+      "returns 200 OK without an error key" in {
+
+        wiremock(expectedJourneyFailureReason = "{}")
+
+        connector.journeyId(journeyFailure) map { status =>
+          status mustBe RelationshipEstablishmentStatus.UnsupportedRelationshipStatus("None")
+        }
+      }
+
+      "returns a non-200 response" in {
+
+        server.stubFor(get(urlEqualTo(url)).willReturn(serverError()))
+
+        connector.journeyId(journeyFailure) map { status =>
+          status mustBe RelationshipEstablishmentStatus.UpstreamRelationshipError("Unexpected HTTP response code 500")
+        }
+      }
     }
   }
 
