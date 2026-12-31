@@ -3,11 +3,17 @@ import scoverage.ScoverageKeys.*
 
 object CodeCoverageSettings {
 
-  private val excludedPackages: Seq[String] = Seq("<empty>", "Reverse.*", ".*Routes.*", ".*\\$anonfun\\$.*")
+  private val excludedPackages: Seq[String] = Seq(
+    "<empty>",
+    ".*Routes.*",
+    ".*\\$anon\\$.*",
+    ".*\\$.*\\$\\$.*"
+  )
 
   private val settings: Seq[Setting[?]] = Seq(
-    coverageExcludedPackages := excludedPackages.mkString(";"),
+    coverageExcludedFiles := excludedPackages.mkString(";"),
     coverageMinimumStmtTotal := 95,
+    coverageMinimumBranchTotal := 95,
     coverageFailOnMinimum := true,
     coverageHighlighting := true
   )

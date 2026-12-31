@@ -217,6 +217,18 @@ class RichJsValueSpec extends AnyFreeSpec with Matchers with ScalaCheckPropertyC
         )
       )
     }
+
+    "must return an error when the path starts with a recursive search" in {
+
+      Json.obj().set(JsPath \\ "foo", JsString("bar")) mustEqual JsError("recursive search not supported")
+    }
+
+    "must return an error when a missing key is followed by a recursive search" in {
+
+      val path = JsPath \ "foo" \\ "bar"
+
+      Json.obj().set(path, JsString("baz")) mustEqual JsError("recursive search is not supported")
+    }
   }
 
   "remove" - {
@@ -224,7 +236,7 @@ class RichJsValueSpec extends AnyFreeSpec with Matchers with ScalaCheckPropertyC
 
       val value = Json.obj()
 
-      value.set(JsPath, Json.obj()) mustEqual JsError("path cannot be empty")
+      value.remove(JsPath) mustEqual JsError("path cannot be empty")
     }
 
     "must return an error if the path does not contain a value" in {
@@ -311,6 +323,35 @@ class RichJsValueSpec extends AnyFreeSpec with Matchers with ScalaCheckPropertyC
         Json.obj("key" -> JsArray(Seq(Json.toJson(2))), "key2" -> JsArray(Seq(Json.toJson(1), Json.toJson(2))))
       )
     }
+
+    "must return an error when removing an index out of bounds" in {
+
+      Json.arr("foo").remove(JsPath \ 1) mustEqual JsError("array index out of bounds: 1, [\"foo\"]")
+    }
+
+    "must return an error when removing an index from a non-JsArray" in {
+
+      Json.obj().remove(JsPath \ 0) mustEqual JsError("cannot remove an index on {}")
+    }
+
+    "must return an error when removing a key from a non-JsObject" in {
+
+      Json.arr().remove(JsPath \ "foo") mustEqual JsError("cannot remove a key on []")
+    }
+
+    "must return an error when the path is a recursive search" in {
+
+      Json.obj().remove(JsPath \\ "foo") mustEqual JsError("recursive search is not supported")
+    }
+
+    "must return an error when the parent of the path does not exist" in {
+
+      val value = Json.obj()
+
+      value.remove(JsPath \ "foo" \ "bar") mustEqual JsError("cannot find value at path")
+      value.remove(JsPath \ "foo" \ 0) mustEqual JsError("array index out of bounds: 0, []")
+      value.remove(JsPath \ "foo" \\ "bar") mustEqual JsError("recursive search is not supported")
+    }
   }
 
   "remove a value when there are nested arrays" in {
@@ -328,6 +369,21 @@ class RichJsValueSpec extends AnyFreeSpec with Matchers with ScalaCheckPropertyC
         "key2" -> JsArray(Seq(Json.toJson(1), Json.toJson(2)))
       )
     )
+  }
+
+  "removeObject" - {
+
+    "must remove a value and return the new JsObject" in {
+
+      val value = Json.obj("foo" -> "bar", "baz" -> 1)
+
+      value.removeObject(JsPath \ "foo") mustEqual JsSuccess(Json.obj("baz" -> 1))
+    }
+
+    "must return an error if the path does not contain a value" in {
+
+      Json.obj().removeObject(JsPath \ "foo") mustEqual JsError("cannot find value at path")
+    }
   }
 
   "remove the value if the last value is deleted from an array" in {

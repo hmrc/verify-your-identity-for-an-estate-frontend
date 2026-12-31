@@ -30,7 +30,7 @@ final case class UserAnswers(
 ) {
 
   def get[A](page: QuestionPage[A])(using rds: Reads[A]): Option[A] =
-    Reads.optionNoError(Reads.at(page.path)).reads(data).getOrElse(None)
+    Reads.optionNoError(using Reads.at(page.path)).reads(data).getOrElse(None)
 
   def set[A](page: QuestionPage[A], value: A)(using writes: Writes[A]): Try[UserAnswers] = {
 
@@ -73,7 +73,7 @@ object UserAnswers {
     (
       (__ \ "_id").read[String] and
         (__ \ "data").read[JsObject] and
-        (__ \ "lastUpdated").read(MongoJavatimeFormats.instantFormat)
+        (__ \ "lastUpdated").read(using MongoJavatimeFormats.instantFormat)
     )(UserAnswers.apply)
   }
 

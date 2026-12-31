@@ -90,8 +90,8 @@ class UserAnswersSpec extends SpecBase {
 
       "serialise and deserialise correctly" in {
         val ua   = UserAnswers("test-id")
-        val json = Json.toJson(ua)(UserAnswers.writes)
-        json.as[UserAnswers](UserAnswers.reads).id mustEqual "test-id"
+        val json = Json.toJson(ua)(using UserAnswers.writes)
+        json.as[UserAnswers](using UserAnswers.reads).id mustEqual "test-id"
       }
     }
   }

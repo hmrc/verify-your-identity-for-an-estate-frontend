@@ -17,6 +17,7 @@
 package handlers
 
 import base.SpecBase
+import org.jsoup.Jsoup
 import play.api.i18n.MessagesApi
 import views.html.ErrorTemplate
 
@@ -36,14 +37,15 @@ class ErrorHandlerSpec extends SpecBase {
       val result = Await.result(
         errorHandler.standardErrorTemplate(
           pageTitle = "pageTitle",
-          heading = "heading",
+          heading = "Error heading",
           message = "message"
         )(using fakeRequest),
         1.seconds
       )
 
-      result.body must include("pageTitle")
-      result.body must include("message")
+      result.body                                  must include("pageTitle")
+      Jsoup.parse(result.body).select("h1").text mustBe "Error heading"
+      result.body                                  must include("message")
     }
 
   }

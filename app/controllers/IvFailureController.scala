@@ -98,8 +98,8 @@ class IvFailureController @Inject() (
 
   def estateNotFound(): Action[AnyContent] = (identify andThen getData andThen requireData).async { request =>
     given play.api.mvc.Request[AnyContent] = request
-    request.userAnswers.get(UtrPage) map { utr =>
-      Future.successful(Ok(notFoundView(utr)))
+    request.userAnswers.get(UtrPage) map { _ =>
+      Future.successful(Ok(notFoundView()))
     } getOrElse Future.successful(Redirect(controllers.routes.SessionExpiredController.onPageLoad))
   }
 

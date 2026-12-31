@@ -21,11 +21,9 @@ lazy val microservice = Project("verify-your-identity-for-an-estate-frontend", f
     ),
     PlayKeys.playDefaultPort := 8831,
     scalacOptions ++= Seq(
-      "-feature",
       "-Wconf:src=routes/.*:s",
       "-Wconf:msg=unused import&src=html/.*:s",
-      "-Wconf:msg=unused explicit parameter:s",
-      "-Wconf:msg=Implicit parameters should be provided with a `using` clause:s"
+      "-feature"
     ),
     libraryDependencies ++= AppDependencies(),
     pipelineStages := Seq(digest)
